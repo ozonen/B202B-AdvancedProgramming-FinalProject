@@ -1,7 +1,8 @@
 package chiaroscuro.app;
 
-import chiaroscuro.state.CandleTestState;
-import chiaroscuro.state.GameState;
+import chiaroscuro.model.flame.FlameMeter;
+import chiaroscuro.state.ExplorationState;
+import chiaroscuro.state.GameStateMachine;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
@@ -12,6 +13,7 @@ public class Main extends Application {
 
     public static final int WIDTH = 960;
     public static final int HEIGHT = 640;
+    public static final int STARTING_FLAME = 7;
 
     @Override
     public void start(Stage stage) {
@@ -19,8 +21,11 @@ public class Main extends Application {
         Scene scene = new Scene(new Pane(canvas));
 
         Keyboard keyboard = new Keyboard(scene);
-        GameState firstState = new CandleTestState(WIDTH, HEIGHT);
-        GameLoop loop = new GameLoop(canvas.getGraphicsContext2D(), keyboard, firstState);
+        FlameMeter flame = new FlameMeter(STARTING_FLAME);
+        GameStateMachine machine = new GameStateMachine();
+        machine.change(new ExplorationState(machine, flame, WIDTH, HEIGHT));
+
+        GameLoop loop = new GameLoop(canvas.getGraphicsContext2D(), keyboard, machine);
 
         stage.setTitle("Chiaroscuro");
         stage.setScene(scene);

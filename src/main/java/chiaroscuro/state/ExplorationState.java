@@ -1,38 +1,57 @@
 package chiaroscuro.state;
 
 import chiaroscuro.app.Keyboard;
+import chiaroscuro.model.flame.FlameListener;
+import chiaroscuro.model.flame.FlameMeter;
+import chiaroscuro.model.flame.LightLevel;
 import chiaroscuro.view.CandleLight;
 import chiaroscuro.view.Palette;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyCode;
 import javafx.scene.text.Font;
 
-public class CandleTestState implements GameState {
+public class ExplorationState implements GameState, FlameListener {
 
     private static final double TILE = 32;
     private static final double PLAYER_SIZE = 24;
     private static final double WALK_SPEED = 180;
-    private static final double FLAME_SPEED = 4;
-    private static final double MAX_FLAME = 10;
+    private static final double WHISPER_SECONDS = 2.5;
 
+    private final GameStateMachine machine;
+    private final FlameMeter flame;
     private final double width;
     private final double height;
     private final CandleLight candleLight = new CandleLight();
 
     private double playerX;
     private double playerY;
-    private double flame = 7;
     private double time = 0;
 
     private double stepX;
     private double stepY;
-    private double flameStep;
+    private int flameChange;
+    private boolean wantsToFight;
 
-    public CandleTestState(double width, double height) {
+    private String whisper = "";
+    private double whisperTimer = 0;
+    private boolean beenHereBefore = false;
+
+    public ExplorationState(GameStateMachine machine, FlameMeter flame, double width, double height) {
+        this.machine = machine;
+        this.flame = flame;
         this.width = width;
         this.height = height;
         playerX = width / 2 - PLAYER_SIZE / 2;
         playerY = height / 2 - PLAYER_SIZE / 2;
+        flame.addListener(this);
+    }
+
+    @Override
+    public void enter() {
+        if (beenHereBefore) {
+            whisper("the halls are quiet again");
+        }
+        beenHereBefore = true;
     }
 
     @Override
@@ -49,25 +68,52 @@ public class CandleTestState implements GameState {
             stepY = stepY * 0.7071;
         }
 
-        flameStep = 0;
-        if (keyboard.isHeld(KeyCode.Q)) { flameStep = -1; }
-        if (keyboard.isHeld(KeyCode.E)) { flameStep = 1; }
+        flameChange = 0;
+        if (keyboard.wasJustPressed(KeyCode.Q)) { flameChange = -1; }
+        if (keyboard.wasJustPressed(KeyCode.E)) { flameChange = 1; }
+
+        wantsToFight = keyboard.wasJustPressed(KeyCode.F);
     }
 
     @Override
     public void update(double seconds) {
         time += seconds;
+        whisperTimer = Math.max(0, whisperTimer - seconds);
+
         playerX = keepBetween(playerX + stepX * WALK_SPEED * seconds, 0, width - PLAYER_SIZE);
         playerY = keepBetween(playerY + stepY * WALK_SPEED * seconds, 0, height - PLAYER_SIZE);
-        flame = keepBetween(flame + flameStep * FLAME_SPEED * seconds, 0, MAX_FLAME);
+
+        if (flameChange < 0) {
+            flame.burnDown();
+        } else if (flameChange > 0) {
+            flame.feed(1);
+        }
+
+        if (wantsToFight) {
+            machine.change(new CombatState(machine, flame, this));
+        }
+    }
+
+    @Override
+    public void lightChanged(LightLevel from, LightLevel to) {
+        if (to.isDarkerThan(from)) {
+            whisper("the dark creeps closer");
+        } else {
+            whisper("the flame steadies");
+        }
     }
 
     @Override
     public void draw(GraphicsContext gc) {
         drawFloor(gc);
         drawPlayer(gc);
-        candleLight.paint(gc, playerX + PLAYER_SIZE / 2, playerY - 6, flame, time);
+        candleLight.paint(gc, playerX + PLAYER_SIZE / 2, playerY - 6, flame.getFlame(), time);
         drawHud(gc);
+    }
+
+    private void whisper(String text) {
+        whisper = text;
+        whisperTimer = WHISPER_SECONDS;
     }
 
     private void drawFloor(GraphicsContext gc) {
@@ -97,9 +143,15 @@ public class CandleTestState implements GameState {
     private void drawHud(GraphicsContext gc) {
         gc.setFont(Font.font("Monospaced", 16));
         gc.setFill(Palette.EMBER);
-        gc.fillText("flame  " + Math.round(flame * 10) / 10.0, 16, 28);
+        gc.fillText("flame  " + flame.getFlame() + "   " + flame.getLightLevel().getName(), 16, 28);
+
+        if (whisperTimer > 0) {
+            gc.setFill(Palette.fade(Palette.BONE, Math.min(1, whisperTimer)));
+            gc.fillText(whisper, 16, 56);
+        }
+
         gc.setFill(Palette.ASH);
-        gc.fillText("wasd  walk      q / e  starve or feed the flame", 16, height - 16);
+        gc.fillText("wasd  walk     q / e  starve or feed     f  test a fight", 16, height - 16);
     }
 
     private double keepBetween(double value, double min, double max) {
