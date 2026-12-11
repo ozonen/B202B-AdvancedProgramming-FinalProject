@@ -12,15 +12,11 @@ public class FlameMeter {
     private final List<FlameListener> listeners = new ArrayList<>();
 
     public FlameMeter(int startingFlame) {
-        this.flame = Math.max(0, Math.min(MAX_FLAME, startingFlame));
+        flame = Math.clamp(startingFlame, 0, MAX_FLAME);
     }
 
     public int getFlame() {
         return flame;
-    }
-
-    public int getCap() {
-        return cap;
     }
 
     public LightLevel getLightLevel() {
@@ -53,18 +49,14 @@ public class FlameMeter {
         setFlame(flame - 1);
     }
 
-    public void snuffOut() {
-        setFlame(0);
-    }
-
     public void setCap(int newCap) {
-        cap = Math.max(0, Math.min(MAX_FLAME, newCap));
+        cap = Math.clamp(newCap, 0, MAX_FLAME);
         setFlame(flame);
     }
 
     private void setFlame(int newFlame) {
         LightLevel before = getLightLevel();
-        flame = Math.max(0, Math.min(cap, newFlame));
+        flame = Math.clamp(newFlame, 0, cap);
         LightLevel after = getLightLevel();
 
         if (before != after) {

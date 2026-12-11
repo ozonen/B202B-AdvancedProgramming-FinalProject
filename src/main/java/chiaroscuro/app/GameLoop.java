@@ -1,6 +1,5 @@
 package chiaroscuro.app;
 
-import chiaroscuro.state.GameState;
 import chiaroscuro.state.GameStateMachine;
 import javafx.animation.AnimationTimer;
 import javafx.scene.canvas.GraphicsContext;
@@ -30,9 +29,7 @@ public class GameLoop extends AnimationTimer {
         lastBeat = now;
         seconds = Math.min(seconds, LONGEST_FRAME);
 
-        GameState state = machine.getCurrent();
-        state.readInput(keyboard);
-        state.update(seconds);
+        machine.getCurrent().update(keyboard, seconds);
         machine.getCurrent().draw(gc);
         keyboard.endFrame();
     }

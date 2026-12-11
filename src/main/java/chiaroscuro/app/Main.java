@@ -11,9 +11,9 @@ import javafx.stage.Stage;
 
 public class Main extends Application {
 
-    public static final int WIDTH = 960;
-    public static final int HEIGHT = 640;
-    public static final int STARTING_FLAME = 7;
+    private static final int WIDTH = 960;
+    private static final int HEIGHT = 640;
+    private static final int STARTING_FLAME = 7;
 
     @Override
     public void start(Stage stage) {
@@ -23,7 +23,7 @@ public class Main extends Application {
         Keyboard keyboard = new Keyboard(scene);
         FlameMeter flame = new FlameMeter(STARTING_FLAME);
         GameStateMachine machine = new GameStateMachine();
-        machine.change(new ExplorationState(machine, flame, WIDTH, HEIGHT));
+        machine.change(new ExplorationState(machine, flame));
 
         GameLoop loop = new GameLoop(canvas.getGraphicsContext2D(), keyboard, machine);
 

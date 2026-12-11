@@ -8,12 +8,7 @@ public interface GameState {
     default void enter() {
     }
 
-    default void exit() {
-    }
-
-    void readInput(Keyboard keyboard);
-
-    void update(double seconds);
+    void update(Keyboard keyboard, double seconds);
 
     void draw(GraphicsContext gc);
 }

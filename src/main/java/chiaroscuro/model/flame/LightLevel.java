@@ -3,7 +3,7 @@ package chiaroscuro.model.flame;
 public enum LightLevel {
     PITCH_BLACK(0, 3, "pitch black"),
     DIM(4, 6, "dim"),
-    BRIGHT(7, 10, "bright");
+    BRIGHT(7, FlameMeter.MAX_FLAME, "bright");
 
     private final int lowestFlame;
     private final int highestFlame;
@@ -21,7 +21,7 @@ public enum LightLevel {
                 return level;
             }
         }
-        throw new IllegalArgumentException("Flame must be between 0 and 10, but was " + flame);
+        throw new IllegalArgumentException("Flame must be between 0 and " + FlameMeter.MAX_FLAME + ", but was " + flame);
     }
 
     public boolean isDarkerThan(LightLevel other) {
