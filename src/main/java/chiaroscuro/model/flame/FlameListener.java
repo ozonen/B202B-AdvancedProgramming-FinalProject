@@ -2,5 +2,5 @@ package chiaroscuro.model.flame;
 
 public interface FlameListener {
 
-    void lightChanged(LightLevel from, LightLevel to);
+    void flameChanged(int oldFlame, int newFlame);
 }

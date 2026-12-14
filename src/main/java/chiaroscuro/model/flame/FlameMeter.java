@@ -1,68 +1,70 @@
 package chiaroscuro.model.flame;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class FlameMeter {
 
     public static final int MAX_FLAME = 10;
 
+    public static final int PITCH_BLACK = 0;
+    public static final int DIM = 1;
+    public static final int BRIGHT = 2;
+
     private int flame;
-    private int cap = MAX_FLAME;
-    private final List<FlameListener> listeners = new ArrayList<>();
+    private FlameListener listener;
 
     public FlameMeter(int startingFlame) {
-        flame = Math.clamp(startingFlame, 0, MAX_FLAME);
+        flame = keepInRange(startingFlame);
     }
 
     public int getFlame() {
         return flame;
     }
 
-    public LightLevel getLightLevel() {
-        return LightLevel.fromFlame(flame);
+    public int getLight() {
+        return lightOf(flame);
     }
 
-    public void addListener(FlameListener listener) {
-        listeners.add(listener);
+    public void setListener(FlameListener listener) {
+        this.listener = listener;
     }
 
     public void feed(int amount) {
-        if (amount < 0) {
-            throw new IllegalArgumentException("Cannot feed a negative amount: " + amount);
+        changeTo(flame + amount);
+    }
+
+    public void burn(int amount) {
+        changeTo(flame - amount);
+    }
+
+    private void changeTo(int newFlame) {
+        int oldFlame = flame;
+        flame = keepInRange(newFlame);
+        if (flame != oldFlame && listener != null) {
+            listener.flameChanged(oldFlame, flame);
         }
-        setFlame(flame + amount);
     }
 
-    public boolean spend(int amount) {
-        if (amount < 0) {
-            throw new IllegalArgumentException("Cannot spend a negative amount: " + amount);
+    private int keepInRange(int value) {
+        return Math.max(0, Math.min(MAX_FLAME, value));
+    }
+
+    public static int lightOf(int flame) {
+        if (flame >= 7) {
+            return BRIGHT;
         }
-        if (amount > flame) {
-            return false;
+        if (flame >= 4) {
+            return DIM;
         }
-        setFlame(flame - amount);
-        return true;
+        return PITCH_BLACK;
     }
 
-    public void burnDown() {
-        setFlame(flame - 1);
-    }
-
-    public void setCap(int newCap) {
-        cap = Math.clamp(newCap, 0, MAX_FLAME);
-        setFlame(flame);
-    }
-
-    private void setFlame(int newFlame) {
-        LightLevel before = getLightLevel();
-        flame = Math.clamp(newFlame, 0, cap);
-        LightLevel after = getLightLevel();
-
-        if (before != after) {
-            for (FlameListener listener : listeners) {
-                listener.lightChanged(before, after);
-            }
+    public static String nameOf(int light) {
+        switch (light) {
+            case BRIGHT:
+                return "bright";
+            case DIM:
+                return "dim";
+            default:
+                return "pitch black";
         }
     }
 }

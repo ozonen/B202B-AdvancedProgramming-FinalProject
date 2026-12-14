@@ -1,24 +1,15 @@
 package chiaroscuro.view;
 
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.text.TextAlignment;
+import javafx.scene.paint.Color;
 
-public final class Shell {
+public class Shell {
 
-    private Shell() {
-    }
-
-    public static void paint(GraphicsContext gc, double x, double y, double width, double height, String name) {
-        gc.setStroke(Palette.BONE);
+    public static void paint(GraphicsContext gc, double x, double y, double width, double height, Color colour) {
+        gc.setStroke(colour);
         gc.setLineWidth(1);
-        gc.setLineDashes(3);
-        gc.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
-        gc.setLineDashes();
-
-        gc.setFont(Palette.TINY);
-        gc.setFill(Palette.BONE);
-        gc.setTextAlign(TextAlignment.CENTER);
-        gc.fillText(name, x + width / 2, y + height + 12);
-        gc.setTextAlign(TextAlignment.LEFT);
+        gc.strokeRect(x, y, width, height);
+        gc.strokeLine(x, y, x + width, y + height);
+        gc.strokeLine(x + width, y, x, y + height);
     }
 }

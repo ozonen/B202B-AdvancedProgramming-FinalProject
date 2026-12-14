@@ -10,12 +10,14 @@ public class GameLoop extends AnimationTimer {
 
     private final GraphicsContext gc;
     private final Keyboard keyboard;
+    private final Mouse mouse;
     private final GameStateMachine machine;
     private long lastBeat = 0;
 
-    public GameLoop(GraphicsContext gc, Keyboard keyboard, GameStateMachine machine) {
+    public GameLoop(GraphicsContext gc, Keyboard keyboard, Mouse mouse, GameStateMachine machine) {
         this.gc = gc;
         this.keyboard = keyboard;
+        this.mouse = mouse;
         this.machine = machine;
     }
 
@@ -29,8 +31,9 @@ public class GameLoop extends AnimationTimer {
         lastBeat = now;
         seconds = Math.min(seconds, LONGEST_FRAME);
 
-        machine.getCurrent().update(keyboard, seconds);
+        machine.getCurrent().update(keyboard, mouse, seconds);
         machine.getCurrent().draw(gc);
         keyboard.endFrame();
+        mouse.endFrame();
     }
 }

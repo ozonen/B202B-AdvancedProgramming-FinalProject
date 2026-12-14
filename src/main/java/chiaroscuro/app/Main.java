@@ -1,19 +1,23 @@
 package chiaroscuro.app;
 
-import chiaroscuro.model.flame.FlameMeter;
-import chiaroscuro.state.ExplorationState;
+import chiaroscuro.model.card.CardFileException;
+import chiaroscuro.model.card.CardLibrary;
+import chiaroscuro.state.EndState;
 import chiaroscuro.state.GameStateMachine;
+import chiaroscuro.state.SelectState;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 
+import java.io.IOException;
+
 public class Main extends Application {
 
     private static final int WIDTH = 960;
     private static final int HEIGHT = 640;
-    private static final int STARTING_FLAME = 7;
+    private static final String CARD_FILE = "data/cards.csv";
 
     @Override
     public void start(Stage stage) {
@@ -21,11 +25,20 @@ public class Main extends Application {
         Scene scene = new Scene(new Pane(canvas));
 
         Keyboard keyboard = new Keyboard(scene);
-        FlameMeter flame = new FlameMeter(STARTING_FLAME);
+        Mouse mouse = new Mouse(scene);
         GameStateMachine machine = new GameStateMachine();
-        machine.change(new ExplorationState(machine, flame));
 
-        GameLoop loop = new GameLoop(canvas.getGraphicsContext2D(), keyboard, machine);
+        CardLibrary library = new CardLibrary();
+        try {
+            library.load(CARD_FILE);
+            machine.change(new SelectState(machine, library));
+        } catch (CardFileException e) {
+            machine.change(new EndState(machine, null, "card file error", e.getMessage()));
+        } catch (IOException e) {
+            machine.change(new EndState(machine, null, "card file missing", "could not read " + CARD_FILE));
+        }
+
+        GameLoop loop = new GameLoop(canvas.getGraphicsContext2D(), keyboard, mouse, machine);
 
         stage.setTitle("Chiaroscuro");
         stage.setScene(scene);
