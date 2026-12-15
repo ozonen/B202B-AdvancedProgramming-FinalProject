@@ -16,7 +16,7 @@ public class RunMap {
         addRow(new String[] { MapNode.START }, random);
         addRow(new String[] { MapNode.PRIZE, MapNode.FIGHT, MapNode.FIGHT }, random);
         addRow(new String[] { MapNode.FIGHT, MapNode.SHRINE }, random);
-        addRow(new String[] { MapNode.ELITE, MapNode.FIGHT }, random);
+        addRow(new String[] { MapNode.FIGHT, MapNode.FIGHT }, random);
         addRow(new String[] { MapNode.BOSS }, random);
         current = nodes.get(0);
         current.visit();

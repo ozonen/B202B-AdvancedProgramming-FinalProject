@@ -18,14 +18,14 @@ public class CombatState implements GameState {
 
     private static final double HERO_X = 140;
     private static final double ENEMY_X = 600;
-    private static final double FIGHTER_Y = 110;
+    private static final double FIGHTER_Y = 130;
     private static final double FIGHTER_WIDTH = 200;
     private static final double FIGHTER_HEIGHT = 220;
     private static final double HAND_LEFT = 150;
     private static final double HAND_WIDTH = 650;
-    private static final double HAND_Y = 440;
+    private static final double HAND_Y = 500;
     private static final double BUTTON_X = 820;
-    private static final double BUTTON_Y = 560;
+    private static final double BUTTON_Y = 630;
     private static final double BUTTON_WIDTH = 110;
     private static final double BUTTON_HEIGHT = 44;
 
@@ -74,7 +74,7 @@ public class CombatState implements GameState {
 
     private void leave() {
         fight.finish();
-        GameState chooseAgain = new SelectState(machine, run.getLibrary());
+        GameState chooseAgain = machine.getHome();
         if (fight.isLost()) {
             machine.change(new EndState(machine, chooseAgain, "you lost", "your hp reached 0"));
         } else if (run.getMap().isAtTheEnd()) {
@@ -123,10 +123,10 @@ public class CombatState implements GameState {
         double heroCentre = HERO_X + FIGHTER_WIDTH / 2;
         double enemyCentre = ENEMY_X + FIGHTER_WIDTH / 2;
         Hud.label(gc, "intent: " + fight.getEnemyIntent().describe(light), enemyCentre, FIGHTER_Y - 12, Palette.HIGHLIGHT);
-        Hud.label(gc, fight.getHero().getName(), heroCentre, 360);
-        Hud.health(gc, fight.getHero(), HERO_X, 372, FIGHTER_WIDTH);
-        Hud.label(gc, fight.getEnemy().getName(), enemyCentre, 360);
-        Hud.health(gc, fight.getEnemy(), ENEMY_X, 372, FIGHTER_WIDTH);
+        Hud.label(gc, fight.getHero().getName(), heroCentre, 400);
+        Hud.health(gc, fight.getHero(), HERO_X, 412, FIGHTER_WIDTH);
+        Hud.label(gc, fight.getEnemy().getName(), enemyCentre, 400);
+        Hud.health(gc, fight.getEnemy(), ENEMY_X, 412, FIGHTER_WIDTH);
 
         Hud.flame(gc, fight.getFlame(), 20, 30);
         Hud.label(gc, "turn " + fight.getTurn() + "   draw " + fight.getDrawPileSize()
@@ -157,7 +157,7 @@ public class CombatState implements GameState {
     private void paintEnergy(GraphicsContext gc) {
         gc.setFont(Palette.MEDIUM);
         gc.setFill(Palette.TEXT);
-        gc.fillText("energy " + fight.getEnergy() + "/" + Fight.ENERGY_PER_TURN, 30, 590);
+        gc.fillText("energy " + fight.getEnergy() + "/" + Fight.ENERGY_PER_TURN, 30, 660);
     }
 
     private void paintButton(GraphicsContext gc) {
@@ -171,6 +171,6 @@ public class CombatState implements GameState {
 
     private void paintResult(GraphicsContext gc) {
         String text = fight.isWon() ? fight.getEnemy().getName() + " defeated" : "you were defeated";
-        Hud.label(gc, text + "  (click to continue)", 480, 250, Palette.HIGHLIGHT);
+        Hud.label(gc, text + "  (click to continue)", 480, 270, Palette.HIGHLIGHT);
     }
 }

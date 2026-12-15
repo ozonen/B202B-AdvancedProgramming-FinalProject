@@ -44,6 +44,14 @@ public class Hud {
         gc.setTextAlign(TextAlignment.LEFT);
     }
 
+    public static void word(GraphicsContext gc, String text, double centreX, double y) {
+        gc.setFont(Palette.SMALL);
+        gc.setFill(Palette.TEXT);
+        gc.setTextAlign(TextAlignment.CENTER);
+        gc.fillText(text, centreX, y);
+        gc.setTextAlign(TextAlignment.LEFT);
+    }
+
     public static void hint(GraphicsContext gc, String text) {
         gc.setFont(Palette.SMALL);
         gc.setFill(Palette.LINE);

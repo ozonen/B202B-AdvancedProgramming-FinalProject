@@ -9,10 +9,13 @@ public class Mouse implements EventHandler<MouseEvent> {
     private double x;
     private double y;
     private boolean clicked;
+    private boolean down;
 
     public Mouse(Scene scene) {
         scene.setOnMouseMoved(this);
         scene.setOnMousePressed(this);
+        scene.setOnMouseDragged(this);
+        scene.setOnMouseReleased(this);
     }
 
     @Override
@@ -21,6 +24,10 @@ public class Mouse implements EventHandler<MouseEvent> {
         y = event.getY();
         if (event.getEventType() == MouseEvent.MOUSE_PRESSED) {
             clicked = true;
+            down = true;
+        }
+        if (event.getEventType() == MouseEvent.MOUSE_RELEASED) {
+            down = false;
         }
     }
 
@@ -34,6 +41,18 @@ public class Mouse implements EventHandler<MouseEvent> {
 
     public boolean wasClicked() {
         return clicked;
+    }
+
+    public boolean isDown() {
+        return down;
+    }
+
+    public double getX() {
+        return x;
+    }
+
+    public double getY() {
+        return y;
     }
 
     public void endFrame() {

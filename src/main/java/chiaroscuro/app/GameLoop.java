@@ -31,8 +31,8 @@ public class GameLoop extends AnimationTimer {
         lastBeat = now;
         seconds = Math.min(seconds, LONGEST_FRAME);
 
-        machine.getCurrent().update(keyboard, mouse, seconds);
-        machine.getCurrent().draw(gc);
+        machine.update(keyboard, mouse, seconds);
+        machine.draw(gc);
         keyboard.endFrame();
         mouse.endFrame();
     }

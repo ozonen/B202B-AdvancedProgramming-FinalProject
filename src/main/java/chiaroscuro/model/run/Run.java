@@ -35,8 +35,6 @@ public class Run {
         String kind = map.getCurrent().getKind();
         if (kind.equals(MapNode.BOSS)) {
             enemy = Bestiary.boss();
-        } else if (kind.equals(MapNode.ELITE)) {
-            enemy = Bestiary.elite();
         } else {
             enemy = Bestiary.summonCommon(random);
         }

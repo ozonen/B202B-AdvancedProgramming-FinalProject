@@ -29,7 +29,7 @@ class FightTest {
 
     @Test
     void theCandleBurnsOnceEveryTurn() {
-        Fight fight = fightWith(new Character3(), 8, new AttackCard("attack1", 1, 6, 0));
+        Fight fight = fightWith(new Sorcerer(), 8, new AttackCard("attack1", 1, 6, 0));
         fight.startTurn();
         assertEquals(7, fight.getFlame().getFlame());
         fight.endTurn();
@@ -38,7 +38,7 @@ class FightTest {
 
     @Test
     void playingACardSpendsEnergyAndHits() {
-        Fight fight = fightWith(new Character1(), 10, new AttackCard("attack1", 1, 6, 0));
+        Fight fight = fightWith(new Knight(), 10, new AttackCard("attack1", 1, 6, 0));
         fight.startTurn();
 
         assertTrue(fight.play(0));
@@ -50,7 +50,7 @@ class FightTest {
 
     @Test
     void blockSoaksUpTheEnemyAttack() {
-        Fight fight = fightWith(new Character2(), 10, new GuardCard("guard1", 1, 5, 0));
+        Fight fight = fightWith(new Thief(), 10, new GuardCard("guard1", 1, 5, 0));
         fight.startTurn();
         fight.play(0);
         fight.play(0);
@@ -78,8 +78,8 @@ class FightTest {
     }
 
     @Test
-    void character1GainsBlockWhenTheFlameIsFed() {
-        Fight fight = fightWith(new Character1(), 6, new KindleCard("kindle1", 1, 3, 0));
+    void theKnightGainsBlockWhenTheFlameIsFed() {
+        Fight fight = fightWith(new Knight(), 6, new KindleCard("kindle1", 1, 3, 0));
         fight.startTurn();
         fight.play(0);
         assertEquals(2, fight.getHero().getBlock());
@@ -87,15 +87,15 @@ class FightTest {
     }
 
     @Test
-    void character3GainsEnergyWhenTheLightChanges() {
-        Fight fight = fightWith(new Character3(), 7, new AttackCard("attack1", 1, 6, 0));
+    void theSorcererGainsEnergyWhenTheLightChanges() {
+        Fight fight = fightWith(new Sorcerer(), 7, new AttackCard("attack1", 1, 6, 0));
         fight.startTurn();
         assertEquals(Fight.ENERGY_PER_TURN + 1, fight.getEnergy());
     }
 
     @Test
     void youCannotPlayWithoutEnoughEnergy() {
-        Fight fight = fightWith(new Character1(), 10, new AttackCard("attack2", 2, 13, 0));
+        Fight fight = fightWith(new Knight(), 10, new AttackCard("attack2", 2, 13, 0));
         fight.startTurn();
         assertTrue(fight.play(0));
         assertFalse(fight.play(0));

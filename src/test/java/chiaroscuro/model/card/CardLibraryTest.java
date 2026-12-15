@@ -15,9 +15,9 @@ class CardLibraryTest {
         CardLibrary library = new CardLibrary();
         library.load("data/cards.csv");
 
-        assertEquals(10, library.getDeck("character1").size());
-        assertEquals(10, library.getDeck("character2").size());
-        assertEquals(10, library.getDeck("character3").size());
+        assertEquals(10, library.getDeck("Knight").size());
+        assertEquals(10, library.getDeck("Thief").size());
+        assertEquals(10, library.getDeck("Sorcerer").size());
         assertTrue(library.getDeck("prize").size() > 0);
     }
 

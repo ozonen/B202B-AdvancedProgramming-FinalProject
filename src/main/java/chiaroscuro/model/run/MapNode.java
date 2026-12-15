@@ -4,7 +4,6 @@ public class MapNode {
 
     public static final String START = "start";
     public static final String FIGHT = "fight";
-    public static final String ELITE = "elite";
     public static final String PRIZE = "prize";
     public static final String SHRINE = "shrine";
     public static final String BOSS = "boss";
@@ -21,7 +20,7 @@ public class MapNode {
     }
 
     public boolean isFight() {
-        return kind.equals(FIGHT) || kind.equals(ELITE) || kind.equals(BOSS);
+        return kind.equals(FIGHT) || kind.equals(BOSS);
     }
 
     public void visit() {

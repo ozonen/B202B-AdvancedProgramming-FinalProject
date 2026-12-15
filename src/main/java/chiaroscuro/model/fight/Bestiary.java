@@ -41,15 +41,6 @@ public class Bestiary {
         return new Enemy("enemy3", 20, moves);
     }
 
-    public static Enemy elite() {
-        Intent[] moves = {
-                new Intent(Intent.ATTACK, 13),
-                new Intent(Intent.GUARD, 10),
-                new Intent(Intent.SNUFF, 2)
-        };
-        return new Enemy("enemy4", 52, moves);
-    }
-
     public static Enemy boss() {
         Intent[] moves = {
                 new Intent(Intent.ATTACK, 11),

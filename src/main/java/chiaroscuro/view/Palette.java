@@ -11,8 +11,13 @@ public class Palette {
     public static final Color TEXT = Color.WHITE;
     public static final Color HIGHLIGHT = Color.web("#F2C94C");
     public static final Color DANGER = Color.web("#D64545");
+    public static final Color INK = Color.web("#24170E");
 
-    public static final Font BIG = Font.font("Arial", 40);
-    public static final Font MEDIUM = Font.font("Arial", 18);
-    public static final Font SMALL = Font.font("Arial", 13);
+    public static final Font BIG = gothic(48);
+    public static final Font MEDIUM = gothic(26);
+    public static final Font SMALL = gothic(19);
+
+    private static Font gothic(double size) {
+        return Font.loadFont(Palette.class.getResource("/fonts/GrenzeGotisch.ttf").toExternalForm(), size);
+    }
 }
