@@ -2,22 +2,21 @@ package chiaroscuro.model.fight;
 
 public abstract class Hero extends Fighter {
 
-    private final int startingFlame;
-    private final String abilityText;
-
-    public Hero(String name, int maxHp, int startingFlame, String abilityText) {
+    public Hero(String name, int maxHp) {
         super(name, maxHp);
-        this.startingFlame = startingFlame;
-        this.abilityText = abilityText;
     }
 
-    public abstract void useAbility(Fight fight, int oldFlame, int newFlame);
-
-    public int getStartingFlame() {
-        return startingFlame;
+    public int getManaPerTurn() {
+        return Fight.MANA_PER_TURN;
     }
 
-    public String getAbilityText() {
-        return abilityText;
+    public int getCardsPerTurn() {
+        return Fight.HAND_SIZE;
     }
+
+    public int getBlockPerTurn() {
+        return 0;
+    }
+
+    public abstract String getAbilityText();
 }

@@ -85,6 +85,19 @@ public class Art {
                 layer.getWidth(), layer.getHeight());
     }
 
+    public static void drawLeftPart(GraphicsContext gc, Layer layer, double part) {
+        Image picture = layer.getPicture();
+        gc.drawImage(picture, 0, 0, picture.getWidth() * part, picture.getHeight(),
+                layer.getX(), layer.getY(), layer.getWidth() * part, layer.getHeight());
+    }
+
+    public static void drawTopPart(GraphicsContext gc, Layer layer, double left, double top,
+                                   double size, double part) {
+        Image picture = layer.getPicture();
+        gc.drawImage(picture, 0, 0, picture.getWidth(), picture.getHeight() * part,
+                left, top, layer.getWidth() * size, layer.getHeight() * size * part);
+    }
+
     public static void drawAt(GraphicsContext gc, Layer layer, double centreX, double centreY,
                               double size, double degrees) {
         gc.save();

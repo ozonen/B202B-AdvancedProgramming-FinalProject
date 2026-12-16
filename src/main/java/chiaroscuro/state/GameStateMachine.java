@@ -2,6 +2,7 @@ package chiaroscuro.state;
 
 import chiaroscuro.app.Keyboard;
 import chiaroscuro.app.Mouse;
+import chiaroscuro.model.Settings;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 
@@ -12,6 +13,7 @@ public class GameStateMachine {
     private GameState current;
     private GameState next;
     private GameState home;
+    private Settings settings;
     private double darkness;
 
     public void change(GameState state) {
@@ -21,6 +23,10 @@ public class GameStateMachine {
         } else {
             next = state;
         }
+    }
+
+    public void showNow(GameState state) {
+        current = state;
     }
 
     public void update(Keyboard keyboard, Mouse mouse, double seconds) {
@@ -55,6 +61,14 @@ public class GameStateMachine {
 
     public void goHome() {
         change(home);
+    }
+
+    public void setSettings(Settings settings) {
+        this.settings = settings;
+    }
+
+    public Settings getSettings() {
+        return settings;
     }
 
     public GameState getCurrent() {

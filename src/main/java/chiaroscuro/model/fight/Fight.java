@@ -1,54 +1,64 @@
 package chiaroscuro.model.fight;
 
 import chiaroscuro.model.card.Card;
-import chiaroscuro.model.flame.FlameListener;
-import chiaroscuro.model.flame.FlameMeter;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
-public class Fight implements FlameListener {
+public class Fight {
 
-    public static final int ENERGY_PER_TURN = 3;
-    public static final int HAND_SIZE = 5;
-    public static final int DARK_DAMAGE = 2;
+    public static final int MANA_PER_TURN = 3;
+    public static final int MAX_MANA = 4;
+    public static final int HAND_SIZE = 3;
 
     private final Hero hero;
     private final Enemy enemy;
-    private final FlameMeter flame;
     private final Random random;
-    private final List<Card> drawPile;
+    private final List<Card> deck;
     private final List<Card> hand = new ArrayList<>();
-    private final List<Card> discardPile = new ArrayList<>();
+    private final Map<Card, Integer> usesLeft = new HashMap<>();
 
-    private int energy;
+    private int mana;
     private int turn;
-    private String news = "";
 
-    public Fight(Hero hero, Enemy enemy, FlameMeter flame, List<Card> deck, Random random) {
+    public Fight(Hero hero, Enemy enemy, List<Card> deck, Random random) {
         this.hero = hero;
         this.enemy = enemy;
-        this.flame = flame;
         this.random = random;
-        this.drawPile = new ArrayList<>(deck);
-        flame.setListener(this);
+        this.deck = new ArrayList<>(deck);
+        for (Card card : deck) {
+            if (card.isUnique()) {
+                usesLeft.put(card, card.getUsesPerFight());
+            }
+        }
     }
 
     public void startTurn() {
         turn++;
         hero.clearBlock();
-        energy = ENERGY_PER_TURN;
-        drawCards(HAND_SIZE);
-        flame.burn(1);
-        if (flame.getFlame() == 0) {
-            hero.loseHp(DARK_DAMAGE);
-            news = "darkness: -" + DARK_DAMAGE + " hp";
+        hero.addBlock(hero.getBlockPerTurn());
+        mana = Math.min(MAX_MANA, hero.getManaPerTurn());
+        dealHand(hero.getCardsPerTurn());
+    }
+
+    private void dealHand(int count) {
+        hand.clear();
+        List<Card> choices = new ArrayList<>();
+        for (Card card : deck) {
+            if (getUsesLeft(card) != 0) {
+                choices.add(card);
+            }
+        }
+        for (int i = 0; i < count && !choices.isEmpty(); i++) {
+            hand.add(choices.remove(random.nextInt(choices.size())));
         }
     }
 
     public boolean canPlay(Card card) {
-        return card.costIn(getLight()) <= energy;
+        return card.getCost() <= mana;
     }
 
     public boolean play(int index) {
@@ -56,15 +66,16 @@ public class Fight implements FlameListener {
         if (isOver() || !canPlay(card)) {
             return false;
         }
-        energy -= card.costIn(getLight());
+        mana -= card.getCost();
         hand.remove(index);
-        discardPile.add(card);
+        if (card.isUnique()) {
+            usesLeft.put(card, getUsesLeft(card) - 1);
+        }
         card.play(this);
         return true;
     }
 
     public void endTurn() {
-        discardPile.addAll(hand);
         hand.clear();
         enemy.clearBlock();
         enemy.act(this, turn);
@@ -73,27 +84,16 @@ public class Fight implements FlameListener {
         }
     }
 
-    public void drawCards(int count) {
-        for (int i = 0; i < count; i++) {
-            if (drawPile.isEmpty()) {
-                drawPile.addAll(discardPile);
-                discardPile.clear();
-            }
-            if (drawPile.isEmpty()) {
-                return;
-            }
-            int pick = random.nextInt(drawPile.size());
-            hand.add(drawPile.remove(pick));
+    public int getUsesLeft(Card card) {
+        Integer left = usesLeft.get(card);
+        if (left == null) {
+            return -1;
         }
+        return left;
     }
 
-    @Override
-    public void flameChanged(int oldFlame, int newFlame) {
-        int newLight = FlameMeter.lightOf(newFlame);
-        if (newLight != FlameMeter.lightOf(oldFlame)) {
-            news = "light is now " + FlameMeter.nameOf(newLight);
-        }
-        hero.useAbility(this, oldFlame, newFlame);
+    public void gainMana(int amount) {
+        mana = Math.min(MAX_MANA, mana + amount);
     }
 
     public void hitEnemy(int damage) {
@@ -102,14 +102,6 @@ public class Fight implements FlameListener {
 
     public void hitHero(int damage) {
         hero.takeHit(damage);
-    }
-
-    public void gainEnergy(int amount) {
-        energy += amount;
-    }
-
-    public void finish() {
-        flame.setListener(null);
     }
 
     public boolean isWon() {
@@ -124,12 +116,8 @@ public class Fight implements FlameListener {
         return isWon() || isLost();
     }
 
-    public Intent getEnemyIntent() {
-        return enemy.getIntent(turn);
-    }
-
-    public int getLight() {
-        return flame.getLight();
+    public String describeEnemyIntent() {
+        return enemy.describeIntent(turn);
     }
 
     public Hero getHero() {
@@ -140,31 +128,19 @@ public class Fight implements FlameListener {
         return enemy;
     }
 
-    public FlameMeter getFlame() {
-        return flame;
-    }
-
     public List<Card> getHand() {
         return hand;
     }
 
-    public int getDrawPileSize() {
-        return drawPile.size();
+    public int getDeckSize() {
+        return deck.size();
     }
 
-    public int getDiscardPileSize() {
-        return discardPile.size();
-    }
-
-    public int getEnergy() {
-        return energy;
+    public int getMana() {
+        return mana;
     }
 
     public int getTurn() {
         return turn;
-    }
-
-    public String getNews() {
-        return news;
     }
 }

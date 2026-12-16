@@ -4,7 +4,7 @@ public class MapNode {
 
     public static final String START = "start";
     public static final String FIGHT = "fight";
-    public static final String PRIZE = "prize";
+    public static final String HEALTH = "health";
     public static final String SHRINE = "shrine";
     public static final String BOSS = "boss";
 

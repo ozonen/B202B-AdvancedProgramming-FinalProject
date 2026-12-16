@@ -1,7 +1,5 @@
 package chiaroscuro.model.run;
 
-import chiaroscuro.model.flame.FlameMeter;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -14,7 +12,7 @@ public class RunMap {
 
     public RunMap(Random random) {
         addRow(new String[] { MapNode.START }, random);
-        addRow(new String[] { MapNode.PRIZE, MapNode.FIGHT, MapNode.FIGHT }, random);
+        addRow(new String[] { MapNode.HEALTH, MapNode.FIGHT, MapNode.FIGHT }, random);
         addRow(new String[] { MapNode.FIGHT, MapNode.SHRINE }, random);
         addRow(new String[] { MapNode.FIGHT, MapNode.FIGHT }, random);
         addRow(new String[] { MapNode.BOSS }, random);
@@ -48,15 +46,8 @@ public class RunMap {
         node.visit();
     }
 
-    public boolean canSee(MapNode node, int light) {
-        int distance = node.getRow() - current.getRow();
-        if (distance <= 0 || light == FlameMeter.BRIGHT) {
-            return true;
-        }
-        if (light == FlameMeter.DIM) {
-            return distance == 1;
-        }
-        return false;
+    public boolean canSee(MapNode node) {
+        return node.getRow() <= current.getRow() + 1 || node.getKind().equals(MapNode.BOSS);
     }
 
     public int countInRow(int row) {

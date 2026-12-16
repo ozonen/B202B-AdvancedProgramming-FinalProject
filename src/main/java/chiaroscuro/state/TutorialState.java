@@ -14,15 +14,15 @@ public class TutorialState implements GameState {
 
     private static final String[] LINES = {
             "Pick the next room on the map. Fights are played with cards.",
-            "Every card costs energy. You get 3 energy each turn.",
-            "Your flame burns down by 1 at the start of every turn.",
+            "Every card costs mana. The Knight and the Thief get 3 mana, the Sorcerer 4.",
+            "Each turn you get 3 random cards from your deck (the Thief gets 4).",
+            "Play as many as your mana allows, then press end turn.",
+            "Unique cards can be used only 2 times in each fight.",
             "",
-            "Bright (7-10): you see exactly what the enemy will do.",
-            "Dim (4-6): you only see what kind of move it is.",
-            "Pitch black (0-3): you see nothing, but shadow cards cost 0 and hit harder.",
-            "",
-            "At flame 0 the dark hurts you every turn. Shrines relight the flame.",
-            "Beat the boss at the top of the map to escape."
+            "You always see what the enemy will do next.",
+            "Rage makes its attacks hit harder for the rest of the fight.",
+            "Block stops damage until your next turn, then it is gone.",
+            "Health rooms and shrines heal you. Beat the boss at the top of the map."
     };
 
     private final GameStateMachine machine;

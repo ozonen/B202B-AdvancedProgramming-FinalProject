@@ -23,6 +23,10 @@ public abstract class Fighter {
         hp = Math.max(0, hp - amount);
     }
 
+    public void heal(int amount) {
+        hp = Math.min(maxHp, hp + amount);
+    }
+
     public void addBlock(int amount) {
         block += amount;
     }

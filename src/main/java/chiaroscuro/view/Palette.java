@@ -16,6 +16,7 @@ public class Palette {
     public static final Font BIG = gothic(48);
     public static final Font MEDIUM = gothic(26);
     public static final Font SMALL = gothic(19);
+    public static final Font TINY = gothic(16);
 
     private static Font gothic(double size) {
         return Font.loadFont(Palette.class.getResource("/fonts/GrenzeGotisch.ttf").toExternalForm(), size);

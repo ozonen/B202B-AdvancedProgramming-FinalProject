@@ -7,13 +7,15 @@ public abstract class Card {
     private final String name;
     private final int cost;
     private final int power;
-    private final int flame;
+    private final int extra;
+    private int usesPerFight;
+    private String picture = "none";
 
-    public Card(String name, int cost, int power, int flame) {
+    public Card(String name, int cost, int power, int extra) {
         this.name = name;
         this.cost = cost;
         this.power = power;
-        this.flame = flame;
+        this.extra = extra;
     }
 
     public String getName() {
@@ -28,33 +30,33 @@ public abstract class Card {
         return power;
     }
 
-    public int costIn(int light) {
-        return cost;
+    public int getExtra() {
+        return extra;
     }
 
-    public void play(Fight fight) {
-        use(fight);
-        if (flame > 0) {
-            fight.getFlame().feed(flame);
-        }
-        if (flame < 0) {
-            fight.getFlame().burn(-flame);
-        }
+    public int getUsesPerFight() {
+        return usesPerFight;
     }
 
-    public String flameText() {
-        if (flame > 0) {
-            return "+" + flame + " flame";
-        }
-        if (flame < 0) {
-            return flame + " flame";
-        }
-        return "";
+    public void setUsesPerFight(int usesPerFight) {
+        this.usesPerFight = usesPerFight;
     }
 
-    protected abstract void use(Fight fight);
+    public boolean isUnique() {
+        return usesPerFight > 0;
+    }
 
-    public abstract String describe(int light);
+    public String getPicture() {
+        return picture;
+    }
+
+    public void setPicture(String picture) {
+        this.picture = picture;
+    }
+
+    public abstract void play(Fight fight);
+
+    public abstract String describe();
 
     public abstract String getKind();
 

@@ -1,17 +1,18 @@
 package chiaroscuro.model.fight;
 
-import chiaroscuro.model.flame.FlameMeter;
-
 public class Sorcerer extends Hero {
 
     public Sorcerer() {
-        super("Sorcerer", 56, 7, "Light level changes:\ngain 1 energy.");
+        super("Sorcerer", 62);
     }
 
     @Override
-    public void useAbility(Fight fight, int oldFlame, int newFlame) {
-        if (FlameMeter.lightOf(newFlame) != FlameMeter.lightOf(oldFlame)) {
-            fight.gainEnergy(1);
-        }
+    public int getManaPerTurn() {
+        return Fight.MANA_PER_TURN + 1;
+    }
+
+    @Override
+    public String getAbilityText() {
+        return "Arcane Font: 1 extra mana every turn.";
     }
 }

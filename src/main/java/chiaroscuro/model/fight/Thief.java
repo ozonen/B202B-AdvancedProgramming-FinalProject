@@ -1,17 +1,18 @@
 package chiaroscuro.model.fight;
 
-import chiaroscuro.model.flame.FlameMeter;
-
 public class Thief extends Hero {
 
     public Thief() {
-        super("Thief", 70, 4, "Light level goes down:\ndraw 1 card.");
+        super("Thief", 66);
     }
 
     @Override
-    public void useAbility(Fight fight, int oldFlame, int newFlame) {
-        if (FlameMeter.lightOf(newFlame) < FlameMeter.lightOf(oldFlame)) {
-            fight.drawCards(1);
-        }
+    public int getCardsPerTurn() {
+        return Fight.HAND_SIZE + 1;
+    }
+
+    @Override
+    public String getAbilityText() {
+        return "Quick Hands: draw 1 extra card every turn.";
     }
 }

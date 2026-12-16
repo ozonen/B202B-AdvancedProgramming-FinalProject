@@ -102,9 +102,10 @@ public class SelectState implements GameState {
         gc.setTextAlign(TextAlignment.CENTER);
         gc.setFill(Palette.TEXT);
         gc.setFont(Palette.MEDIUM);
-        gc.fillText(hero.getName() + "      hp " + hero.getMaxHp() + "      flame " + hero.getStartingFlame(), centre, 652);
+        gc.fillText(hero.getName() + "      hp " + hero.getMaxHp() + "      mana " + hero.getManaPerTurn()
+                + "      cards " + hero.getCardsPerTurn(), centre, 652);
         gc.setFont(Palette.SMALL);
-        gc.fillText(hero.getAbilityText().replace("\n", " "), centre, 676);
+        gc.fillText(hero.getAbilityText(), centre, 676);
         gc.setTextAlign(TextAlignment.LEFT);
     }
 }

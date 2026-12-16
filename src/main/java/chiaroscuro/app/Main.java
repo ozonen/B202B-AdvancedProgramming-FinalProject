@@ -35,11 +35,12 @@ public class Main extends Application {
         Keyboard keyboard = new Keyboard(scene);
         Mouse mouse = new Mouse(scene);
         GameStateMachine machine = new GameStateMachine();
+        machine.setSettings(new Settings());
 
         CardLibrary library = new CardLibrary();
         try {
             library.load(CARD_FILE);
-            MenuState menu = new MenuState(machine, library, new Settings());
+            MenuState menu = new MenuState(machine, library);
             machine.setHome(menu);
             machine.change(menu);
         } catch (CardFileException e) {

@@ -26,6 +26,7 @@ public class SettingsState implements GameState {
 
     private final GameStateMachine machine;
     private final Settings settings;
+    private final GameState back;
     private final Layer background = Art.load("/art/menu/Background.png");
     private final Layer border = Art.load("/art/menu/BorderFrame.png");
     private final Layer sword = Art.load("/art/menu/SwordButtonBackground.png");
@@ -40,15 +41,16 @@ public class SettingsState implements GameState {
     private final double[] dotGlow = new double[3];
     private int dragging = -1;
 
-    public SettingsState(GameStateMachine machine, Settings settings) {
+    public SettingsState(GameStateMachine machine, Settings settings, GameState back) {
         this.machine = machine;
         this.settings = settings;
+        this.back = back;
     }
 
     @Override
     public void update(Keyboard keyboard, Mouse mouse, double seconds) {
         if (keyboard.wasJustPressed(KeyCode.ESCAPE)) {
-            machine.goHome();
+            machine.change(back);
             return;
         }
         for (int i = 0; i < settings.getCount(); i++) {

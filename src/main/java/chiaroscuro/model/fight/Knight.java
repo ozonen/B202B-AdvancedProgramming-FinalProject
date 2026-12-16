@@ -2,16 +2,19 @@ package chiaroscuro.model.fight;
 
 public class Knight extends Hero {
 
-    private static final int BONUS_BLOCK = 2;
+    private static final int PLATE_ARMOUR = 3;
 
     public Knight() {
-        super("Knight", 62, 10, "Flame goes up:\ngain " + BONUS_BLOCK + " Block.");
+        super("Knight", 66);
     }
 
     @Override
-    public void useAbility(Fight fight, int oldFlame, int newFlame) {
-        if (newFlame > oldFlame) {
-            addBlock(BONUS_BLOCK);
-        }
+    public int getBlockPerTurn() {
+        return PLATE_ARMOUR;
+    }
+
+    @Override
+    public String getAbilityText() {
+        return "Plate Armour: start every turn with " + PLATE_ARMOUR + " block.";
     }
 }

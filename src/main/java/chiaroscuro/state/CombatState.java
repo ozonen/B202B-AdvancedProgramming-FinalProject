@@ -3,12 +3,16 @@ package chiaroscuro.state;
 import chiaroscuro.app.Keyboard;
 import chiaroscuro.app.Mouse;
 import chiaroscuro.model.card.Card;
+import chiaroscuro.model.fight.Enemy;
 import chiaroscuro.model.fight.Fight;
+import chiaroscuro.model.fight.Hero;
+import chiaroscuro.model.fight.Intent;
+import chiaroscuro.model.run.MapNode;
 import chiaroscuro.model.run.Run;
-import chiaroscuro.view.CardPainter;
+import chiaroscuro.view.CardArt;
+import chiaroscuro.view.FightScene;
 import chiaroscuro.view.Hud;
 import chiaroscuro.view.Palette;
-import chiaroscuro.view.Shell;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyCode;
 
@@ -16,30 +20,38 @@ import java.util.List;
 
 public class CombatState implements GameState {
 
-    private static final double HERO_X = 140;
-    private static final double ENEMY_X = 600;
-    private static final double FIGHTER_Y = 130;
-    private static final double FIGHTER_WIDTH = 200;
-    private static final double FIGHTER_HEIGHT = 220;
-    private static final double HAND_LEFT = 150;
-    private static final double HAND_WIDTH = 650;
-    private static final double HAND_Y = 500;
-    private static final double BUTTON_X = 820;
-    private static final double BUTTON_Y = 630;
-    private static final double BUTTON_WIDTH = 110;
+    private static final double HAND_X = 480;
+    private static final double HAND_Y = 513;
+    private static final double CARD_STEP = 146;
+    private static final double CARD_DROP = 7;
+    private static final double CARD_TILT = 9;
+    private static final double BUTTON_X = 500;
+    private static final double BUTTON_Y = 655;
+    private static final double BUTTON_WIDTH = 120;
     private static final double BUTTON_HEIGHT = 44;
+    private static final double AUTO_END_PAUSE = 0.4;
+    private static final double INTENT_X = 492;
+    private static final double INTENT_Y = 140;
 
     private final GameStateMachine machine;
     private final Run run;
     private final MapState map;
     private final Fight fight;
+    private final FightScene scene;
+    private final CardArt cardArt;
     private int hovered = -1;
+    private boolean buttonHovered;
+    private int hpBeforeHit;
+    private double autoEndTime = -1;
 
     public CombatState(GameStateMachine machine, Run run, MapState map) {
         this.machine = machine;
         this.run = run;
         this.map = map;
         this.fight = run.startFight();
+        boolean boss = run.getMap().getCurrent().getKind().equals(MapNode.BOSS);
+        this.scene = new FightScene(run.getHero().getName(), boss);
+        this.cardArt = new CardArt(run.getHero().getName(), run.getDeck());
     }
 
     @Override
@@ -49,128 +61,178 @@ public class CombatState implements GameState {
 
     @Override
     public void update(Keyboard keyboard, Mouse mouse, double seconds) {
+        scene.update(seconds);
+        if (keyboard.wasJustPressed(KeyCode.ESCAPE) && !fight.isOver()) {
+            machine.showNow(new PauseState(machine, this));
+            return;
+        }
+        if (scene.strikesNow()) {
+            finishEnemyTurn();
+        }
+        if (scene.isSwinging()) {
+            return;
+        }
         if (fight.isOver()) {
             if (mouse.wasClicked()) {
                 leave();
             }
             return;
         }
-        if (keyboard.wasJustPressed(KeyCode.Q)) {
-            run.getFlame().burn(1);
+        if (autoEndTime >= 0) {
+            autoEndTime += seconds;
+            if (autoEndTime >= AUTO_END_PAUSE) {
+                startEnemyTurn();
+            }
+            return;
         }
-        if (keyboard.wasJustPressed(KeyCode.E)) {
-            run.getFlame().feed(1);
-        }
-        if (keyboard.wasJustPressed(KeyCode.SPACE)
-                || mouse.clickedOn(BUTTON_X, BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT)) {
-            fight.endTurn();
+        buttonHovered = mouse.isOver(BUTTON_X, BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT);
+        if (keyboard.wasJustPressed(KeyCode.SPACE) || (buttonHovered && mouse.wasClicked())) {
+            startEnemyTurn();
             return;
         }
         hovered = cardUnderMouse(mouse);
         if (hovered >= 0 && mouse.wasClicked()) {
-            fight.play(hovered);
+            playCard(hovered);
         }
     }
 
+    private void playCard(int index) {
+        Enemy enemy = fight.getEnemy();
+        int hpBefore = enemy.getHp();
+        int blockBefore = enemy.getBlock();
+        if (!fight.play(index)) {
+            return;
+        }
+        hovered = -1;
+        if (enemy.getHp() < hpBefore || enemy.getBlock() < blockBefore) {
+            scene.showEnemyHit(hpBefore - enemy.getHp());
+        }
+        if (!fight.isOver() && !canPlayAnyCard()) {
+            autoEndTime = 0;
+        }
+    }
+
+    private boolean canPlayAnyCard() {
+        for (Card card : fight.getHand()) {
+            if (fight.canPlay(card)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void startEnemyTurn() {
+        autoEndTime = -1;
+        hovered = -1;
+        buttonHovered = false;
+        Intent intent = fight.getEnemy().getIntent(fight.getTurn());
+        if (intent.getKind().equals(Intent.ATTACK)) {
+            hpBeforeHit = fight.getHero().getHp();
+            scene.swing();
+        } else {
+            fight.endTurn();
+        }
+    }
+
+    private void finishEnemyTurn() {
+        fight.endTurn();
+        scene.showHeroHit(hpBeforeHit - fight.getHero().getHp());
+    }
+
     private void leave() {
-        fight.finish();
         GameState chooseAgain = machine.getHome();
         if (fight.isLost()) {
             machine.change(new EndState(machine, chooseAgain, "you lost", "your hp reached 0"));
         } else if (run.getMap().isAtTheEnd()) {
             machine.change(new EndState(machine, chooseAgain, "you won", "the boss is defeated"));
         } else {
-            Card prize = run.takePrize();
-            map.setMessage("reward: " + prize.getName() + " added to deck");
+            map.setMessage("the heretic falls");
             machine.change(map);
         }
     }
 
     private int cardUnderMouse(Mouse mouse) {
-        int found = -1;
-        for (int i = 0; i < fight.getHand().size(); i++) {
-            if (mouse.isOver(cardX(i), HAND_Y, cardStep(), CardPainter.HEIGHT)) {
-                found = i;
+        int count = fight.getHand().size();
+        if (hovered >= 0 && hovered < count && cardArt.isUnder(mouse, cardX(hovered), cardY(hovered), cardTilt(hovered))) {
+            return hovered;
+        }
+        for (int i = count - 1; i >= 0; i--) {
+            if (cardArt.isUnder(mouse, cardX(i), cardY(i), cardTilt(i))) {
+                return i;
             }
         }
-        return found;
+        return -1;
     }
 
-    private double cardStep() {
-        int count = fight.getHand().size();
-        double step = CardPainter.WIDTH + 8;
-        if (count > 1 && count * step > HAND_WIDTH) {
-            step = (HAND_WIDTH - CardPainter.WIDTH) / (count - 1);
-        }
-        return step;
+    private double fromMiddle(int index) {
+        return index - (fight.getHand().size() - 1) / 2.0;
     }
 
     private double cardX(int index) {
-        int count = fight.getHand().size();
-        double used = (count - 1) * cardStep() + CardPainter.WIDTH;
-        return HAND_LEFT + (HAND_WIDTH - used) / 2 + index * cardStep();
+        return HAND_X + fromMiddle(index) * CARD_STEP;
+    }
+
+    private double cardY(int index) {
+        return HAND_Y + Math.abs(fromMiddle(index)) * CARD_DROP;
+    }
+
+    private double cardTilt(int index) {
+        return fromMiddle(index) * CARD_TILT;
     }
 
     @Override
     public void draw(GraphicsContext gc) {
-        int light = fight.getLight();
-        gc.setFill(Palette.BACKGROUND);
-        gc.fillRect(0, 0, gc.getCanvas().getWidth(), gc.getCanvas().getHeight());
+        Hero hero = fight.getHero();
+        Enemy enemy = fight.getEnemy();
+        scene.drawScene(gc);
+        scene.drawBars(gc, hero, enemy);
 
-        Shell.paint(gc, HERO_X, FIGHTER_Y, FIGHTER_WIDTH, FIGHTER_HEIGHT, Palette.LINE);
-        Shell.paint(gc, ENEMY_X, FIGHTER_Y, FIGHTER_WIDTH, FIGHTER_HEIGHT, Palette.LINE);
+        if (!fight.isOver()) {
+            Hud.label(gc, fight.describeEnemyIntent(), INTENT_X, INTENT_Y, Palette.HIGHLIGHT);
+        }
+        String status = "";
+        if (enemy.getBlock() > 0) {
+            status = "block " + enemy.getBlock() + "  ";
+        }
+        if (enemy.getStrength() > 0) {
+            status = status + "rage +" + enemy.getStrength();
+        }
+        Hud.word(gc, status, INTENT_X, INTENT_Y + 24);
 
-        double heroCentre = HERO_X + FIGHTER_WIDTH / 2;
-        double enemyCentre = ENEMY_X + FIGHTER_WIDTH / 2;
-        Hud.label(gc, "intent: " + fight.getEnemyIntent().describe(light), enemyCentre, FIGHTER_Y - 12, Palette.HIGHLIGHT);
-        Hud.label(gc, fight.getHero().getName(), heroCentre, 400);
-        Hud.health(gc, fight.getHero(), HERO_X, 412, FIGHTER_WIDTH);
-        Hud.label(gc, fight.getEnemy().getName(), enemyCentre, 400);
-        Hud.health(gc, fight.getEnemy(), ENEMY_X, 412, FIGHTER_WIDTH);
+        Hud.word(gc, "turn " + fight.getTurn(), 60, 34);
+        if (hero.getBlock() > 0 && !fight.isOver()) {
+            Hud.word(gc, "block " + hero.getBlock(), 195, 656);
+        }
 
-        Hud.flame(gc, fight.getFlame(), 20, 30);
-        Hud.label(gc, "turn " + fight.getTurn() + "   draw " + fight.getDrawPileSize()
-                + "   discard " + fight.getDiscardPileSize(), 760, 30);
-        Hud.label(gc, fight.getNews(), 480, 70);
-
-        paintHand(gc, light);
-        paintEnergy(gc);
-        paintButton(gc);
-        if (fight.isOver()) {
+        paintHand(gc);
+        Hud.label(gc, "end turn", BUTTON_X + BUTTON_WIDTH / 2, BUTTON_Y + 30,
+                buttonHovered ? Palette.HIGHLIGHT : Palette.TEXT);
+        scene.drawFront(gc, fight);
+        if (fight.isOver() && !scene.isSwinging()) {
             paintResult(gc);
         }
     }
 
-    private void paintHand(GraphicsContext gc, int light) {
+    private void paintHand(GraphicsContext gc) {
         List<Card> hand = fight.getHand();
         for (int i = 0; i < hand.size(); i++) {
             if (i != hovered) {
-                CardPainter.paint(gc, hand.get(i), cardX(i), HAND_Y, light, fight.canPlay(hand.get(i)));
+                paintCard(gc, i, false);
             }
         }
         if (hovered >= 0 && hovered < hand.size()) {
-            Card card = hand.get(hovered);
-            CardPainter.paint(gc, card, cardX(hovered), HAND_Y - 20, light, fight.canPlay(card));
+            paintCard(gc, hovered, true);
         }
     }
 
-    private void paintEnergy(GraphicsContext gc) {
-        gc.setFont(Palette.MEDIUM);
-        gc.setFill(Palette.TEXT);
-        gc.fillText("energy " + fight.getEnergy() + "/" + Fight.ENERGY_PER_TURN, 30, 660);
-    }
-
-    private void paintButton(GraphicsContext gc) {
-        gc.setFill(Palette.PANEL);
-        gc.fillRect(BUTTON_X, BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT);
-        gc.setStroke(Palette.LINE);
-        gc.setLineWidth(1);
-        gc.strokeRect(BUTTON_X, BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT);
-        Hud.label(gc, "end turn", BUTTON_X + BUTTON_WIDTH / 2, BUTTON_Y + 28);
+    private void paintCard(GraphicsContext gc, int index, boolean lit) {
+        Card card = fight.getHand().get(index);
+        cardArt.draw(gc, card, cardX(index), cardY(index), cardTilt(index),
+                lit, fight.canPlay(card), fight.getUsesLeft(card));
     }
 
     private void paintResult(GraphicsContext gc) {
-        String text = fight.isWon() ? fight.getEnemy().getName() + " defeated" : "you were defeated";
-        Hud.label(gc, text + "  (click to continue)", 480, 270, Palette.HIGHLIGHT);
+        String text = fight.isWon() ? "the heretic falls" : "you were defeated";
+        Hud.label(gc, text + "  (click to continue)", 480, 300, Palette.HIGHLIGHT);
     }
 }

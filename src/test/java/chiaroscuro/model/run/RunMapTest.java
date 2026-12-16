@@ -1,6 +1,5 @@
 package chiaroscuro.model.run;
 
-import chiaroscuro.model.flame.FlameMeter;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
@@ -40,21 +39,11 @@ class RunMapTest {
     }
 
     @Test
-    void theLightDecidesHowFarYouSee() {
+    void youSeeTheNextRowAndTheBoss() {
         RunMap map = new RunMap(new Random(5));
-        MapNode far = null;
-        MapNode near = null;
         for (MapNode node : map.getNodes()) {
-            if (node.getRow() == 1) {
-                near = node;
-            }
-            if (node.getRow() == 3) {
-                far = node;
-            }
+            boolean shouldSee = node.getRow() <= 1 || node.getKind().equals(MapNode.BOSS);
+            assertEquals(shouldSee, map.canSee(node));
         }
-        assertTrue(map.canSee(far, FlameMeter.BRIGHT));
-        assertTrue(map.canSee(near, FlameMeter.DIM));
-        assertFalse(map.canSee(far, FlameMeter.DIM));
-        assertFalse(map.canSee(near, FlameMeter.PITCH_BLACK));
     }
 }

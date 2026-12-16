@@ -1,12 +1,10 @@
 package chiaroscuro.model.fight;
 
-import chiaroscuro.model.flame.FlameMeter;
-
 public class Intent {
 
     public static final String ATTACK = "attack";
     public static final String GUARD = "guard";
-    public static final String SNUFF = "snuff";
+    public static final String RAGE = "rage";
 
     private final String kind;
     private final int amount;
@@ -24,13 +22,14 @@ public class Intent {
         return amount;
     }
 
-    public String describe(int light) {
-        if (light == FlameMeter.BRIGHT) {
-            return kind + " " + amount;
+    public String describe(int strength) {
+        switch (kind) {
+            case ATTACK:
+                return "attack " + (amount + strength);
+            case RAGE:
+                return "rage +" + amount;
+            default:
+                return kind + " " + amount;
         }
-        if (light == FlameMeter.DIM) {
-            return kind;
-        }
-        return "?";
     }
 }

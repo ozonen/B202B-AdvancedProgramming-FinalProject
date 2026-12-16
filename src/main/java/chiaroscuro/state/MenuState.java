@@ -2,7 +2,6 @@ package chiaroscuro.state;
 
 import chiaroscuro.app.Keyboard;
 import chiaroscuro.app.Mouse;
-import chiaroscuro.model.Settings;
 import chiaroscuro.model.card.CardLibrary;
 import chiaroscuro.view.Art;
 import chiaroscuro.view.EmberField;
@@ -23,7 +22,6 @@ public class MenuState implements GameState {
 
     private final GameStateMachine machine;
     private final CardLibrary library;
-    private final Settings settings;
     private final Layer background = Art.load("/art/menu/Background.png");
     private final Layer border = Art.load("/art/menu/BorderFrame.png");
     private final Layer title = Art.load("/art/menu/MainTitle.png");
@@ -36,10 +34,9 @@ public class MenuState implements GameState {
     };
     private final EmberField embers = new EmberField(Art.SCREEN_WIDTH, Art.SCREEN_HEIGHT);
 
-    public MenuState(GameStateMachine machine, CardLibrary library, Settings settings) {
+    public MenuState(GameStateMachine machine, CardLibrary library) {
         this.machine = machine;
         this.library = library;
-        this.settings = settings;
     }
 
     @Override
@@ -56,9 +53,9 @@ public class MenuState implements GameState {
             button.update(mouse, seconds);
         }
         if (buttons[START].wasPressed()) {
-            machine.change(new SelectState(machine, library));
+            machine.change(new IntroState(machine, library, 0));
         } else if (buttons[SETTINGS].wasPressed()) {
-            machine.change(new SettingsState(machine, settings));
+            machine.change(new SettingsState(machine, machine.getSettings(), this));
         } else if (buttons[TUTORIAL].wasPressed()) {
             machine.change(new TutorialState(machine));
         } else if (buttons[EXIT].wasPressed()) {

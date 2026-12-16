@@ -2,21 +2,24 @@ package chiaroscuro.state;
 
 import chiaroscuro.app.Keyboard;
 import chiaroscuro.app.Mouse;
-import chiaroscuro.model.flame.FlameMeter;
+import chiaroscuro.model.fight.Hero;
 import chiaroscuro.model.run.MapNode;
 import chiaroscuro.model.run.Run;
 import chiaroscuro.model.run.RunMap;
 import chiaroscuro.view.Art;
 import chiaroscuro.view.Hud;
 import chiaroscuro.view.Layer;
+import chiaroscuro.view.ManaFlask;
 import chiaroscuro.view.Palette;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.input.KeyCode;
+import javafx.scene.text.TextAlignment;
 
 public class MapState implements GameState {
 
     private static final double BOTTOM_ROW = 615;
     private static final double TOP_ROW = 135;
-    private static final double SPACING = 210;
+    private static final double SPACING = 160;
     private static final double NODE_SIZE = 80;
     private static final double ICON_SIZE = 0.7;
     private static final double HOVER_GROW = 1.12;
@@ -30,6 +33,16 @@ public class MapState implements GameState {
     private static final double PATH_FADE = 0.35;
     private static final double SHADOW = 0.4;
     private static final double SHADOW_WORD = 0.45;
+    private static final double HERO_SIZE = 0.9;
+    private static final double HERO_CENTRE_X = 196;
+    private static final double HERO_TOP = 560;
+    private static final double HERO_BOTTOM = 1130;
+    private static final double FLASK_X = 398;
+    private static final double FLASK_Y = 1059;
+    private static final double HEALTH_X = 259.5;
+    private static final double HEALTH_Y = 1157;
+    private static final double DECK_X = 1330;
+    private static final double DECK_Y = 1176;
 
     private final GameStateMachine machine;
     private final Run run;
@@ -46,6 +59,14 @@ public class MapState implements GameState {
     private final Layer shadowEnemyIcon = Art.shade(enemyIcon, SHADOW);
     private final Layer shadowBossIcon = Art.shade(bossIcon, SHADOW);
     private final Layer shadowUnknownIcon = Art.shade(unknownIcon, SHADOW);
+    private final Layer heroPanel = Art.load("/art/map/CharacterBackgroundMap.png");
+    private final Layer healthFrame = Art.load("/art/map/HealthBarFrame.png");
+    private final Layer healthBar = Art.load("/art/map/HealthBar.png");
+    private final Layer deckBackground = Art.load("/art/map/DeckBackground.png");
+    private final Layer deckIcon = Art.load("/art/map/DeckIcon.png");
+    private final Layer deckText = Art.load("/art/map/DeckText.png");
+    private final ManaFlask flask = new ManaFlask();
+    private final Layer heroPicture;
     private MapNode hovered;
     private String message = "pick the next room";
 
@@ -53,6 +74,7 @@ public class MapState implements GameState {
         this.machine = machine;
         this.run = run;
         this.map = run.getMap();
+        heroPicture = Art.load("/art/select/" + run.getHero().getName() + ".png");
     }
 
     public void setMessage(String message) {
@@ -61,6 +83,10 @@ public class MapState implements GameState {
 
     @Override
     public void update(Keyboard keyboard, Mouse mouse, double seconds) {
+        if (keyboard.wasJustPressed(KeyCode.ESCAPE)) {
+            machine.showNow(new PauseState(machine, this));
+            return;
+        }
         hovered = null;
         for (MapNode node : map.getNodes()) {
             if (map.canTravelTo(node) && mouse.isOver(nodeX(node) - NODE_SIZE / 2, nodeY(node) - NODE_SIZE / 2, NODE_SIZE, NODE_SIZE)) {
@@ -76,11 +102,8 @@ public class MapState implements GameState {
         map.travelTo(node);
         if (node.isFight()) {
             machine.change(new CombatState(machine, run, this));
-        } else if (node.getKind().equals(MapNode.SHRINE)) {
-            run.getFlame().feed(FlameMeter.MAX_FLAME);
-            message = "shrine: flame back to " + FlameMeter.MAX_FLAME;
         } else {
-            message = "prize: " + run.takePrize().getName() + " added to deck";
+            message = node.getKind() + ": healed " + run.rest() + " hp";
         }
     }
 
@@ -99,15 +122,39 @@ public class MapState implements GameState {
         Art.draw(gc, background);
         paintPaths(gc);
         paintArrows(gc);
-        int light = run.getFlame().getLight();
         for (MapNode node : map.getNodes()) {
-            paintNode(gc, node, light);
+            paintNode(gc, node);
         }
 
-        Hud.flame(gc, run.getFlame(), 30, 40);
-        Hud.label(gc, run.getHero().getName() + "   deck " + run.getDeck().size(), 480, 40);
-        Hud.health(gc, run.getHero(), 750, 22, 180);
+        paintHeroPanel(gc);
+        paintDeckPanel(gc);
         Hud.label(gc, message, 480, 690);
+    }
+
+    private void paintHeroPanel(GraphicsContext gc) {
+        Art.draw(gc, heroPanel);
+        double heroLeft = Art.toScreen(HERO_CENTRE_X) - heroPicture.getWidth() * HERO_SIZE / 2;
+        double heroTop = Art.toScreen(HERO_TOP);
+        double shown = (Art.toScreen(HERO_BOTTOM) - heroTop) / (heroPicture.getHeight() * HERO_SIZE);
+        Art.drawTopPart(gc, heroPicture, heroLeft, heroTop, HERO_SIZE, Math.min(1, shown));
+
+        Hero hero = run.getHero();
+        Art.drawLeftPart(gc, healthBar, (double) hero.getHp() / hero.getMaxHp());
+        Art.draw(gc, healthFrame);
+        Hud.word(gc, hero.getHp() + " / " + hero.getMaxHp(), Art.toScreen(HEALTH_X), Art.toScreen(HEALTH_Y));
+
+        flask.draw(gc, hero.getManaPerTurn(), Art.toScreen(FLASK_X), Art.toScreen(FLASK_Y));
+    }
+
+    private void paintDeckPanel(GraphicsContext gc) {
+        Art.draw(gc, deckBackground);
+        Art.draw(gc, deckIcon);
+        Art.draw(gc, deckText);
+        gc.setFont(Palette.MEDIUM);
+        gc.setFill(Palette.TEXT);
+        gc.setTextAlign(TextAlignment.CENTER);
+        gc.fillText(String.valueOf(run.getDeck().size()), Art.toScreen(DECK_X), Art.toScreen(DECK_Y));
+        gc.setTextAlign(TextAlignment.LEFT);
     }
 
     private void paintPaths(GraphicsContext gc) {
@@ -136,10 +183,10 @@ public class MapState implements GameState {
         }
     }
 
-    private void paintNode(GraphicsContext gc, MapNode node, int light) {
+    private void paintNode(GraphicsContext gc, MapNode node) {
         double x = nodeX(node);
         double y = nodeY(node);
-        boolean seen = map.canSee(node, light);
+        boolean seen = map.canSee(node);
         double size = ICON_SIZE;
         if (node == hovered) {
             size = ICON_SIZE * HOVER_GROW;
