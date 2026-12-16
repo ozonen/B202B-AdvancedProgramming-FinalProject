@@ -137,7 +137,7 @@ All art is drawn by me in Clip Studio Paint: the main menu, settings, character 
 
 ## Sound
 
-The menus and the map share one music loop, character select and fights have their own, and the You Won / You Died screens play their own sound. Buttons, map rooms, every card kind (sword, spell, block, mana), the enemy entering, the scythe hit and healing have sound effects. Cards that attack and heal (Soul Drain, Pickpocket) play the attack and the heal sound together. The three sliders in Settings set the overall, music and effects volume. The music is from Dark Souls (FromSoftware, 2011). It is used only for this non-commercial university project and belongs to its owners.
+The menus and the map share one music loop, character select and fights have their own, and the You Won / You Died screens play their own sound. Buttons, map rooms, every card kind (sword, spell, block, mana), the enemy entering, the scythe hit and healing have sound effects. Cards that attack and heal (Soul Drain, Pickpocket) play the attack and the heal sound together. The three sliders in Settings set the overall, music and effects volume. The music is from Dark Souls (FromSoftware, 2011). It is used for this project and it belongs to its owners.
 
 Text uses Grenze Gotisch (SIL Open Font License, `src/main/resources/fonts/OFL.txt`).
 
