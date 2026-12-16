@@ -4,8 +4,8 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>chiaroscuro</groupId>
-    <artifactId>chiaroscuro</artifactId>
+    <groupId>theforgotten</groupId>
+    <artifactId>theforgotten</artifactId>
     <version>0.1.0</version>
     <name>The Forgotten</name>
 
@@ -20,6 +20,11 @@
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-media</artifactId>
             <version>${javafx.version}</version>
         </dependency>
         <dependency>
@@ -47,7 +52,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>chiaroscuro/chiaroscuro.app.Main</mainClass>
+                    <mainClass>theforgotten/theforgotten.app.Main</mainClass>
                 </configuration>
             </plugin>
         </plugins>

@@ -1,14 +1,14 @@
 owner,kind,name,cost,power,extra,copies,uses,picture
-Knight,attack,Attack,2,15,0,3,0,KnightAttack
-Knight,block,Block,1,8,0,3,0,Shield(forallclasses)
+Knight,attack,Attack,2,14,0,3,0,KnightAttack
+Knight,block,Block,1,6,0,3,0,Shield(forallclasses)
 Knight,bash,Shield Bash,1,0,0,1,2,ShieldBash
 Knight,fortify,Hold the Line,1,0,0,1,2,HoldtheLine
-Sorcerer,attack,Attack,2,14,0,2,0,SorcererAttack
-Sorcerer,block,Block,1,10,0,2,0,Shield(forallclasses)
+Sorcerer,attack,Attack,2,11,0,2,0,SorcererAttack
+Sorcerer,block,Block,1,8,0,2,0,Shield(forallclasses)
 Sorcerer,mana,Mana,0,2,0,2,0,Mana
-Sorcerer,attack,Hex Storm,4,30,0,1,2,HexStorm
-Sorcerer,drain,Soul Drain,2,12,8,1,2,SoulDrain
-Thief,attack,Attack,1,7,0,5,0,ThiefAttack
-Thief,block,Block,1,10,0,1,0,Shield(forallclasses)
-Thief,attack,Backstab,2,17,0,1,2,BackStab
-Thief,drain,Pickpocket,0,5,5,1,2,PickPocket
+Sorcerer,attack,Hex Storm,4,22,0,1,2,HexStorm
+Sorcerer,drain,Soul Drain,2,9,6,1,2,SoulDrain
+Thief,attack,Attack,1,6,0,5,0,ThiefAttack
+Thief,block,Block,1,8,0,1,0,Shield(forallclasses)
+Thief,attack,Backstab,2,13,0,1,2,BackStab
+Thief,drain,Pickpocket,0,4,4,1,2,PickPocket

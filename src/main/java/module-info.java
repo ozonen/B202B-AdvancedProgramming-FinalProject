@@ -1,5 +1,6 @@
-module chiaroscuro {
+module theforgotten {
     requires javafx.controls;
+    requires javafx.media;
 
-    exports chiaroscuro.app;
+    exports theforgotten.app;
 }
